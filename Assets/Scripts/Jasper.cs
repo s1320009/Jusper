@@ -8,7 +8,8 @@ public class Jasper : MonoBehaviour
     [SerializeField] private Transform _endPos;
     [SerializeField] private float _total = 1f;
     private float _timer;
-    private bool _isJumping;
+    private bool _isAlive;
+    public bool IsAlive => _isAlive;
 
     private Rigidbody _rigidbody;
 
@@ -16,7 +17,7 @@ public class Jasper : MonoBehaviour
     void Start()
     {
         _timer = 0f;
-        _isJumping = true;
+        _isAlive = true;
         _rigidbody = GetComponent<Rigidbody>();
         _rigidbody.isKinematic = true;
     }
@@ -24,7 +25,7 @@ public class Jasper : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        if(_isJumping)
+        if(_isAlive)
         {
             _timer += Time.deltaTime;
 
@@ -33,7 +34,7 @@ public class Jasper : MonoBehaviour
 
             if (_timer >= _total)
             {
-                _isJumping = false;
+                _isAlive = false;
                 _rigidbody.isKinematic = false;
                 Destroy(gameObject, 2f);
             }
@@ -48,5 +49,27 @@ public class Jasper : MonoBehaviour
         float uu = u * u;
         Vector3 result = uu * _startPos.position + 2 * u * t * _middlePos.position + tt * _endPos.position;
         return result;
+    }
+
+    public void OnJustParry()
+    {
+        _isAlive = false;
+        _rigidbody.isKinematic = false;
+        _rigidbody.AddForce(new Vector3(0f, 8f, 15f), ForceMode.Impulse);
+        Destroy(gameObject, 2f);
+    }
+
+    public void OnGoodParry()
+    {
+        _isAlive = false;
+        _rigidbody.isKinematic = false;
+        Destroy(gameObject, 2f);
+    }
+
+    public void OnHit()
+    {
+        _isAlive = false;
+        _rigidbody.isKinematic = false;
+        Destroy(gameObject, 2f);
     }
 }
