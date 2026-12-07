@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 
 public class Player : MonoBehaviour
@@ -14,6 +15,9 @@ public class Player : MonoBehaviour
     [SerializeField] private Material _justMaterial;
     [SerializeField] private Material _goodMaterial;
     [SerializeField] private Material _normalMaterial;
+    [Header("ライフ")]
+    [SerializeField] private int _life = 3;
+    [SerializeField] private TextMeshProUGUI _lifeText;
 
     private float _coolTimer;
     private float _parryTimer;
@@ -27,6 +31,7 @@ public class Player : MonoBehaviour
     {
         _meshRenderer = GetComponent<MeshRenderer>();
         SetMaterial(_normalMaterial);
+        if (_lifeText != null) _lifeText.text = $"LIFE : {_life}";
     }
 
     // Update is called once per frame
@@ -70,17 +75,28 @@ public class Player : MonoBehaviour
             if(_parryTimer <= _justParry)
             {
                 _isJustParry = true;
+                GameFeelController.Instance?.OnJustParry();
                 SetMaterial(_justMaterial);
                 cat.OnJustParry();
             }
             else if (_parryTimer <= _goodParry)
             {
                 _isJustParry = false;
+                GameFeelController.Instance?.OnGoodParry();
                 cat.OnGoodParry();
             }
         }
         else
         {
+            _life--;
+            if (_lifeText != null) _lifeText.text = $"LIFE : {_life}";
+
+            if (_life <= 0)
+            {
+                Debug.Log("GAME OVER!");
+                FindFirstObjectByType<CatSpawner>()?.StopSpawn(); // 猫の生成を止める
+            }
+            GameFeelController.Instance?.OnMiss();
             cat.OnHit();
         }
     }

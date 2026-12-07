@@ -3,10 +3,10 @@ using UnityEngine;
 
 public class Jasper : MonoBehaviour
 {
-    [SerializeField] private Transform _startPos;
-    [SerializeField] private Transform _middlePos;
-    [SerializeField] private Transform _endPos;
-    [SerializeField] private float _total = 1f;
+    [SerializeField] private Vector3 _startPos;
+    [SerializeField] private Vector3 _middlePos;
+    [SerializeField] private Vector3 _endPos;
+    [SerializeField] private float _total;
     private float _timer;
     private bool _isAlive;
     public bool IsAlive => _isAlive;
@@ -14,11 +14,21 @@ public class Jasper : MonoBehaviour
     private Rigidbody _rigidbody;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    void Awake()
     {
+        GameFeelController.Instance?.CatMeow();
+        _rigidbody = GetComponent<Rigidbody>();
+    }
+
+    public void SetRoute(Vector3 start, Vector3 middle, Vector3 end, float total)
+    {
+        _startPos = start;
+        _middlePos = middle;
+        _endPos = end;
+        _total = total;
+
         _timer = 0f;
         _isAlive = true;
-        _rigidbody = GetComponent<Rigidbody>();
         _rigidbody.isKinematic = true;
     }
 
@@ -47,7 +57,7 @@ public class Jasper : MonoBehaviour
         float u = 1 - t;
         float tt = t * t;
         float uu = u * u;
-        Vector3 result = uu * _startPos.position + 2 * u * t * _middlePos.position + tt * _endPos.position;
+        Vector3 result = uu * _startPos + 2 * u * t * _middlePos + tt * _endPos;
         return result;
     }
 
@@ -56,20 +66,21 @@ public class Jasper : MonoBehaviour
         _isAlive = false;
         _rigidbody.isKinematic = false;
         _rigidbody.AddForce(new Vector3(0f, 8f, 15f), ForceMode.Impulse);
-        Destroy(gameObject, 2f);
+        Destroy(gameObject, 3f);
     }
 
     public void OnGoodParry()
     {
         _isAlive = false;
         _rigidbody.isKinematic = false;
-        Destroy(gameObject, 2f);
+        _rigidbody.AddForce(new Vector3(0f, 1f, 2f), ForceMode.Impulse);
+        Destroy(gameObject, 1f);
     }
 
     public void OnHit()
     {
         _isAlive = false;
         _rigidbody.isKinematic = false;
-        Destroy(gameObject, 2f);
+        Destroy(gameObject, 0.5f);
     }
 }
