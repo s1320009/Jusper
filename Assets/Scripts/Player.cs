@@ -23,6 +23,8 @@ public class Player : MonoBehaviour
     private float _parryTimer;
     private bool _isParrying;
     private bool _isJustParry;
+    private int _score;
+    private int _combo;
     private MeshRenderer _meshRenderer;
     
 
@@ -37,6 +39,8 @@ public class Player : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
+        if (GameManager.Instance?.IsGameOver == true) return;
+
         if(_coolTimer > 0)
         {
             _coolTimer -= Time.deltaTime;
@@ -65,7 +69,7 @@ public class Player : MonoBehaviour
         }
     }
 
-    private void OnTriggerEnter(Collider other)
+    private void OnTriggerStay(Collider other)
     {
         if(!other.TryGetComponent<Jasper>(out Jasper cat)) return;
         if (!cat.IsAlive) return;
@@ -78,27 +82,37 @@ public class Player : MonoBehaviour
                 GameFeelController.Instance?.OnJustParry();
                 SetMaterial(_justMaterial);
                 cat.OnJustParry();
+                GameManager.Instance?.OnJust();
             }
             else if (_parryTimer <= _goodParry)
             {
+                Debug.Log("GOOD!");
                 _isJustParry = false;
                 GameFeelController.Instance?.OnGoodParry();
                 cat.OnGoodParry();
+                GameManager.Instance?.OnGood();
             }
         }
         else
         {
-            _life--;
+            if(_life > 0)
+            {
+                _life--;
+            }
             if (_lifeText != null) _lifeText.text = $"LIFE : {_life}";
 
             if (_life <= 0)
             {
                 Debug.Log("GAME OVER!");
                 FindFirstObjectByType<CatSpawner>()?.StopSpawn(); // 猫の生成を止める
+                GameManager.Instance?.GameOver();
             }
+            GameManager.Instance?.OnMiss();
             GameFeelController.Instance?.OnMiss();
             cat.OnHit();
         }
+
+        _coolTimer = 0;
     }
 
     private void SetMaterial(Material mat)

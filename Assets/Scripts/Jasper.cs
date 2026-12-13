@@ -32,15 +32,14 @@ public class Jasper : MonoBehaviour
         _rigidbody.isKinematic = true;
     }
 
-    // Update is called once per frame
-    void Update()
+    void FixedUpdate()
     {
-        if(_isAlive)
+        if (_isAlive)
         {
-            _timer += Time.deltaTime;
+            _timer += Time.fixedDeltaTime;
 
             Vector3 position = CalcBezier();
-            transform.position = position;
+            _rigidbody.MovePosition(position);
 
             if (_timer >= _total)
             {
@@ -65,7 +64,7 @@ public class Jasper : MonoBehaviour
     {
         _isAlive = false;
         _rigidbody.isKinematic = false;
-        _rigidbody.AddForce(new Vector3(0f, 8f, 15f), ForceMode.Impulse);
+        _rigidbody.AddForce(new Vector3(0f, 10f, 50f), ForceMode.Impulse);
         Destroy(gameObject, 3f);
     }
 
@@ -74,13 +73,13 @@ public class Jasper : MonoBehaviour
         _isAlive = false;
         _rigidbody.isKinematic = false;
         _rigidbody.AddForce(new Vector3(0f, 1f, 2f), ForceMode.Impulse);
-        Destroy(gameObject, 1f);
+        Destroy(gameObject, 0.5f);
     }
 
     public void OnHit()
     {
         _isAlive = false;
         _rigidbody.isKinematic = false;
-        Destroy(gameObject, 0.5f);
+        Destroy(gameObject);
     }
 }
