@@ -24,11 +24,11 @@
 
 ## 主なスクリプト
 
-- `Assets/Scripts/Jasper.cs` — パリィ（ジャスパー）の判定・挙動
+- `Assets/Scripts/Jasper.cs` — 弾（猫）のベジェ曲線による軌道移動制御
 - `Assets/Scripts/CatSpawner.cs` — 弾（猫）の生成
 - `Assets/Scripts/GameFeelController.cs` — ヒットストップ・カメラなど演出の制御
 - `Assets/Scripts/GameManager.cs` — ゲーム進行の管理
-- `Assets/Scripts/Player.cs` — プレイヤー制御
+- `Assets/Scripts/Player.cs` — プレイヤー入力・パリィ判定・ライフ管理
 
 ## セットアップ
 
